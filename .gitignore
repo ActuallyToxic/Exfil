@@ -1,0 +1,7 @@
+# Godot cache and imports
+.godot/
+*.tmp
+
+# Build output and local tools
+build/
+tools/

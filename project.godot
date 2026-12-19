@@ -1,0 +1,25 @@
+; Engine configuration file.
+; Godot 4.x project for Exfil, an original extraction shooter prototype.
+
+config_version=5
+
+[application]
+
+config/name="Exfil"
+config/description="An original extraction shooter prototype."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Game="*res://scripts/game_state.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[physics]
+
+common/physics_ticks_per_second=60
