@@ -16,7 +16,7 @@ var dead := false
 
 var _home := Vector3.ZERO
 var _wander_to := Vector3.ZERO
-var _shoot_cd := 1.5
+var _shoot_cd := 12.0  # grace period at raid start so nobody gets shot at spawn
 var _alert := 0.0
 var _rng := RandomNumberGenerator.new()
 var _body_mat: StandardMaterial3D

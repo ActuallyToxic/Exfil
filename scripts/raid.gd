@@ -200,7 +200,7 @@ func _spawn_bots() -> void:
 	while placed < BOT_COUNT and tries < 200:
 		tries += 1
 		var pos := _random_open_spot()
-		if pos.distance_to(player.global_position) < 30.0:
+		if pos.distance_to(player.global_position) < 45.0:
 			continue
 		var bot := Bot.new()
 		bot.position = pos + Vector3(0, 0.1, 0)

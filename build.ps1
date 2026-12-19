@@ -12,8 +12,9 @@ if (-not $Godot) {
     if ($cmd) { $Godot = $cmd.Source }
 }
 if (-not $Godot) {
-    $local = Get-ChildItem "$root\tools\godot" -Filter "Godot*_win64.exe" -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notmatch "console" } | Select-Object -First 1
+    # The console build prints export output to this window.
+    $local = Get-ChildItem "$root\tools\godot" -Filter "Godot*_win64_console.exe" -ErrorAction SilentlyContinue |
+        Select-Object -First 1
     if ($local) { $Godot = $local.FullName }
 }
 if (-not $Godot -or -not (Test-Path $Godot)) {
@@ -21,10 +22,20 @@ if (-not $Godot -or -not (Test-Path $Godot)) {
 }
 
 New-Item -ItemType Directory -Force "$root\build\windows" | Out-Null
+# Keep Godot from importing or packing the build output and the local editor.
+foreach ($d in "build", "tools") {
+    if (Test-Path "$root\$d") { New-Item -ItemType File -Force "$root\$d\.gdignore" | Out-Null }
+}
 Write-Host "Using $Godot"
 
 # First run: import assets so the export has everything.
 & $Godot --headless --path $root --import | Out-Host
+
+# Quick headless raid to catch script errors before exporting.
+$smoke = & $Godot --headless --path $root -- --smoke 2>&1 | Out-String
+if ($smoke -notmatch "SMOKE: OK") { Write-Host $smoke; throw "Smoke test failed." }
+Write-Host "Smoke test passed."
+
 & $Godot --headless --path $root --export-release "Windows Desktop" "$root\build\windows\Exfil.exe" | Out-Host
 
 if (Test-Path "$root\build\windows\Exfil.exe") {

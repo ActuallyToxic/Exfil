@@ -3,6 +3,10 @@
 An original extraction shooter prototype, built with Godot 4 (GDScript). Everything
 is made from code and simple shapes, so there are no outside assets yet.
 
+**[Download Exfil.exe for Windows (latest release)](https://github.com/ActuallyToxic/Exfil/releases/latest)**:
+one file, no install. Windows may show a SmartScreen warning because the exe isn't
+code-signed: choose *More info → Run anyway*.
+
 ## The loop
 
 1. **Hideout:** check your stash, sell loot, and buy ammo and bandages for your kit.
@@ -46,15 +50,20 @@ build.ps1            one-command Windows build
 
 ## Build the .exe
 
-1. Install **Godot 4.4 or newer** (standard version, not .NET) from godotengine.org.
+1. Install **Godot 4.8** (standard version, not .NET) from godotengine.org.
 2. In Godot: **Editor > Manage Export Templates > Download and Install**.
 3. Run:
 
 ```powershell
-.\build.ps1 -Godot "C:\path\to\Godot_v4.x-stable_win64.exe"
+.\build.ps1 -Godot "C:\path\to\Godot_v4.8-stable_win64_console.exe"
 ```
 
-The result is `build\windows\Exfil.exe`, one file with the game data embedded.
+The script imports the project, runs a short headless raid as a smoke test, then
+exports `build\windows\Exfil.exe`: one file with the game data embedded. If you
+unpack Godot into `tools\godot\` (ignored by git), `.\build.ps1` finds it on its own.
+
+To run only the smoke test: `Godot --headless --path . -- --smoke`. It never
+touches your save file.
 
 To work on it, open the folder in Godot (Import > select `project.godot`) and press F5.
 

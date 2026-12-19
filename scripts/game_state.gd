@@ -15,7 +15,13 @@ var extracts := 0
 var last_result := ""
 
 
+## True during the headless smoke test: play normally but never touch the save file.
+var no_save := "--smoke" in OS.get_cmdline_user_args()
+
+
 func _ready() -> void:
+	if no_save:
+		return
 	load_game()
 
 
@@ -69,6 +75,8 @@ func buy_bandage() -> bool:
 
 
 func save_game() -> void:
+	if no_save:
+		return
 	var data := {
 		"money": money,
 		"kit_ammo": kit_ammo,
