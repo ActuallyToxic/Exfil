@@ -1,6 +1,7 @@
 class_name ExtractZone
 extends Area3D
-## Stand inside for a few seconds to leave the raid with your backpack.
+## Stand inside for a few seconds to leave the raid with your gear.
+## Only tracks this computer's own player; everyone extracts for themselves.
 
 const RADIUS := 3.0
 
@@ -35,7 +36,6 @@ func _ready() -> void:
 	ring.position.y = 0.05
 	add_child(ring)
 
-	# Tall beam so the zone can be seen from across the map.
 	var beam := MeshInstance3D.new()
 	var beam_mesh := CylinderMesh.new()
 	beam_mesh.top_radius = 0.3
@@ -51,10 +51,10 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is Player:
+	if body is Player and (body as Player).is_local:
 		player_inside = true
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if body is Player:
+	if body is Player and (body as Player).is_local:
 		player_inside = false

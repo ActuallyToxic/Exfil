@@ -1,64 +1,64 @@
 extends Node
-## Switches between the hideout menu and a raid.
+## Switches between the hideout and a raid, for the whole squad.
 
 var current: Node
 
 
 func _ready() -> void:
-	if "--smoke" in OS.get_cmdline_user_args():
-		_smoke_test()
+	Net.session_ended.connect(_on_session_ended)
+	var args := OS.get_cmdline_user_args()
+	if "--smoke" in args:
+		Smoke.solo(self)
+		return
+	if "--smoke-host" in args:
+		Smoke.host(self)
+		return
+	if "--smoke-join" in args:
+		Smoke.join(self)
 		return
 	show_menu()
 
 
-## Headless check used by build.ps1: runs a raid for a few seconds, then quits.
-##   Godot --headless --path . -- --smoke
-func _smoke_test() -> void:
-	print("SMOKE: menu")
-	show_menu()
-	await get_tree().create_timer(0.5).timeout
-	print("SMOKE: raid")
-	start_raid()
-	await get_tree().create_timer(6.0).timeout
-	var raid := current as Raid
-	if raid == null or raid.player == null:
-		push_error("SMOKE: raid did not start")
-		get_tree().quit(1)
-		return
-	var loot := 0
-	var bots := 0
-	for child in raid.get_children():
-		if child is Loot:
-			loot += 1
-		elif child is Bot:
-			bots += 1
-	print("SMOKE: player at %s, hp %d, loot %d, bots %d, extracts %d, time left %d" % [
-		raid.player.global_position.round(), raid.player.health, loot, bots,
-		raid.extracts.size(), raid.time_left])
-	raid._end("MIA")
-	await get_tree().create_timer(0.5).timeout
-	print("SMOKE: OK")
-	get_tree().quit(0)
-
-
-func show_menu() -> void:
+func show_menu(note: String = "") -> void:
+	Net.set_raid_running(false)
 	var menu := Menu.new()
-	menu.start_raid.connect(start_raid)
+	menu.name = "Menu"
+	menu.deploy_requested.connect(_on_deploy_requested)
 	_swap(menu)
+	if note != "":
+		menu.set_status(note)
 
 
-func start_raid() -> void:
+func _on_deploy_requested() -> void:
+	if not multiplayer.is_server():
+		return
+	Net.set_raid_running(true)
+	deploy.rpc(randi())
+
+
+@rpc("authority", "call_local", "reliable")
+func deploy(map_seed: int) -> void:
 	var raid := Raid.new()
-	raid.finished.connect(_on_raid_finished)
+	raid.name = "Raid"
+	raid.map_seed = map_seed
 	_swap(raid)
 
 
-func _on_raid_finished(_result: String) -> void:
-	show_menu.call_deferred()
+@rpc("authority", "call_local", "reliable")
+func back_to_hideout() -> void:
+	show_menu()
+
+
+func _on_session_ended(reason: String) -> void:
+	if current is Raid:
+		(current as Raid).abandon()
+	show_menu(reason)
 
 
 func _swap(node: Node) -> void:
 	if current:
+		# Remove first so the new node gets the same name (RPCs find nodes by path).
+		remove_child(current)
 		current.queue_free()
 	current = node
 	add_child(node)

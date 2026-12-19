@@ -5,3 +5,6 @@
 # Build output and local tools
 build/
 tools/
+
+# Share packs for testers and co-creators
+share/
